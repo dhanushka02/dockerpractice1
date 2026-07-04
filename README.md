@@ -65,3 +65,13 @@ Build and run with Docker Compose:
 
 ```bash
 docker compose up --build
+
+## Docker Registry
+
+This image was tagged and pushed to GitHub Container Registry.
+
+```bash
+docker tag dockerpractice1-app ghcr.io/YOUR_USERNAME/library-manager:1.0
+docker push ghcr.io/YOUR_USERNAME/library-manager:1.0
+docker pull ghcr.io/YOUR_USERNAME/library-manager:1.0
+docker run -p 8080:3000 ghcr.io/YOUR_USERNAME/library-manager:1.0
