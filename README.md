@@ -1,6 +1,8 @@
 # Library Manager
 
-A simple no-login library management web app built with HTML, CSS, and JavaScript.
+A simple no-login library management web app served with Node.js.
+
+The app uses plain HTML, CSS, and JavaScript for the frontend. Node.js is used only to serve the web files.
 
 ## Features
 
@@ -10,6 +12,49 @@ A simple no-login library management web app built with HTML, CSS, and JavaScrip
 - Issue and return books
 - Save data in browser `localStorage`
 
+## Project Structure
+
+```text
+.
+├── app.js
+├── index.html
+├── package.json
+├── README.md
+├── server.js
+└── styles.css
+```
+
+## Requirements
+
+- Node.js installed on your computer
+- npm installed with Node.js
+
 ## Run Locally
 
-Open `index.html` in a browser.
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the app:
+
+```bash
+npm start
+```
+
+Then open `http://localhost:3000`.
+
+## Development
+
+You can also run:
+
+```bash
+npm run dev
+```
+
+This starts the same Node.js server.
+
+## Data Storage
+
+Book records are saved in your browser's `localStorage`, so there is no database yet. If you open the app in another browser or clear browser data, the saved books will not carry over.

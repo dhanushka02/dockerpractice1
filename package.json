@@ -1,0 +1,17 @@
+{
+  "name": "library-manager",
+  "version": "1.0.0",
+  "description": "A simple no-login library management web app served with Node.js.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "library",
+    "nodejs",
+    "web-app"
+  ],
+  "author": "",
+  "license": "MIT"
+}
