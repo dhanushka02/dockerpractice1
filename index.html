@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="Library management workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Library Management</p>
+            <h1>Library Manager</h1>
+          </div>
+          <button class="primary-action" id="openAddBook" type="button">Add Book</button>
+        </header>
+
+        <section class="stats-grid" aria-label="Library summary">
+          <article class="stat-card">
+            <span class="stat-label">Total Books</span>
+            <strong id="totalBooks">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Available</span>
+            <strong id="availableBooks">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Issued</span>
+            <strong id="issuedBooks">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Categories</span>
+            <strong id="categoryCount">0</strong>
+          </article>
+        </section>
+
+        <section class="control-bar" aria-label="Search and filter books">
+          <label class="search-field">
+            <span>Search</span>
+            <input id="searchBooks" type="search" placeholder="Title, author, or ISBN" />
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="statusFilter">
+              <option value="all">All books</option>
+              <option value="available">Available</option>
+              <option value="issued">Issued</option>
+            </select>
+          </label>
+          <label>
+            <span>Category</span>
+            <select id="categoryFilter">
+              <option value="all">All categories</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="book-panel">
+          <div class="panel-heading">
+            <h2>Book Collection</h2>
+            <p id="resultCount">0 books shown</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Book</th>
+                  <th>Category</th>
+                  <th>ISBN</th>
+                  <th>Status</th>
+                  <th>Borrower</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookTable"></tbody>
+            </table>
+            <div class="empty-state" id="emptyState" hidden>
+              <h3>No books found</h3>
+              <p>Add a book or adjust the filters to see your collection.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="bookDialog">
+      <form id="bookForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">Book Details</p>
+            <h2 id="dialogTitle">Add Book</h2>
+          </div>
+          <button class="icon-button" id="closeDialog" type="button" aria-label="Close form">x</button>
+        </div>
+
+        <input id="bookId" type="hidden" />
+
+        <label>
+          <span>Title</span>
+          <input id="title" type="text" required placeholder="Atomic Habits" />
+        </label>
+
+        <label>
+          <span>Author</span>
+          <input id="author" type="text" required placeholder="James Clear" />
+        </label>
+
+        <div class="form-grid">
+          <label>
+            <span>Category</span>
+            <input id="category" type="text" required placeholder="Self Development" />
+          </label>
+          <label>
+            <span>ISBN</span>
+            <input id="isbn" type="text" required placeholder="9780735211292" />
+          </label>
+        </div>
+
+        <label>
+          <span>Borrower</span>
+          <input id="borrower" type="text" placeholder="Leave blank if available" />
+        </label>
+
+        <div class="form-actions">
+          <button class="secondary-action" id="cancelForm" type="button">Cancel</button>
+          <button class="primary-action" type="submit">Save Book</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
