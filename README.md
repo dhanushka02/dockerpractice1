@@ -58,3 +58,10 @@ This starts the same Node.js server.
 ## Data Storage
 
 Book records are saved in your browser's `localStorage`, so there is no database yet. If you open the app in another browser or clear browser data, the saved books will not carry over.
+
+## Docker
+
+Build and run with Docker Compose:
+
+```bash
+docker compose up --build
