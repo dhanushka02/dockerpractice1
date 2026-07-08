@@ -11,7 +11,7 @@ permissions:
     packages: write
 
 env:
-    IMAGE_NAME: library_manager
+    IMAGE_NAME: library-manager
 
 jobs:
     build-and-push:
