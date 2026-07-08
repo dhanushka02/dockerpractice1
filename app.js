@@ -1,33 +1,4 @@
-const STORAGE_KEY = "library-manager-books";
-
-const seedBooks = [
-  {
-    id: createId(),
-    title: "Clean Code",
-    author: "Robert C. Martin",
-    category: "Programming",
-    isbn: "9780132350884",
-    borrower: "",
-  },
-  {
-    id: createId(),
-    title: "The Pragmatic Programmer",
-    author: "Andrew Hunt, David Thomas",
-    category: "Programming",
-    isbn: "9780201616224",
-    borrower: "Nimal Perera",
-  },
-  {
-    id: createId(),
-    title: "Deep Work",
-    author: "Cal Newport",
-    category: "Productivity",
-    isbn: "9781455586691",
-    borrower: "",
-  },
-];
-
-let books = loadBooks();
+let books = [];
 
 const elements = {
   openAddBook: document.querySelector("#openAddBook"),
@@ -63,26 +34,22 @@ elements.statusFilter.addEventListener("change", render);
 elements.categoryFilter.addEventListener("change", render);
 elements.bookTable.addEventListener("click", handleTableAction);
 
-render();
+loadBooksFromApi();
 
-function loadBooks() {
-  const storedBooks = localStorage.getItem(STORAGE_KEY);
-
-  if (!storedBooks) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seedBooks));
-    return seedBooks;
-  }
-
+async function loadBooksFromApi() {
   try {
-    return JSON.parse(storedBooks);
-  } catch {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seedBooks));
-    return seedBooks;
-  }
-}
+    const response = await fetch("/api/books");
 
-function persistBooks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    if (!response.ok) {
+      throw new Error("Failed to fetch books");
+    }
+
+    books = await response.json();
+    render();
+  } catch (error) {
+    console.error("Error loading books:", error);
+    alert("Could not load books from the database.");
+  }
 }
 
 function openBookDialog(book = null) {
@@ -102,11 +69,10 @@ function closeBookDialog() {
   elements.bookDialog.close();
 }
 
-function saveBook(event) {
+async function saveBook(event) {
   event.preventDefault();
 
   const formBook = {
-    id: elements.bookId.value || createId(),
     title: elements.title.value.trim(),
     author: elements.author.value.trim(),
     category: elements.category.value.trim(),
@@ -114,22 +80,34 @@ function saveBook(event) {
     borrower: elements.borrower.value.trim(),
   };
 
-  if (elements.bookId.value) {
-    books = books.map((book) => (book.id === formBook.id ? formBook : book));
-  } else {
-    books = [formBook, ...books];
-  }
+  try {
+    const bookId = elements.bookId.value;
 
-  persistBooks();
-  closeBookDialog();
-  render();
+    const response = await fetch(bookId ? `/api/books/${bookId}` : "/api/books", {
+      method: bookId ? "PUT" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(formBook),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to save book");
+    }
+
+    closeBookDialog();
+    await loadBooksFromApi();
+  } catch (error) {
+    console.error("Error saving book:", error);
+    alert("Could not save book.");
+  }
 }
 
-function handleTableAction(event) {
+async function handleTableAction(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
-  const book = books.find((item) => item.id === button.dataset.id);
+  const book = books.find((item) => String(item.id) === String(button.dataset.id));
   if (!book) return;
 
   if (button.dataset.action === "edit") {
@@ -139,22 +117,60 @@ function handleTableAction(event) {
   if (button.dataset.action === "delete") {
     const confirmed = confirm(`Delete "${book.title}" from the library?`);
     if (!confirmed) return;
-    books = books.filter((item) => item.id !== book.id);
-    persistBooks();
-    render();
+
+    try {
+      const response = await fetch(`/api/books/${book.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete book");
+      }
+
+      await loadBooksFromApi();
+    } catch (error) {
+      console.error("Error deleting book:", error);
+      alert("Could not delete book.");
+    }
   }
 
   if (button.dataset.action === "toggle") {
+    let updatedBorrower = "";
+
     if (book.borrower) {
-      book.borrower = "";
+      updatedBorrower = "";
     } else {
       const borrower = prompt("Borrower name");
       if (!borrower?.trim()) return;
-      book.borrower = borrower.trim();
+      updatedBorrower = borrower.trim();
     }
 
-    persistBooks();
-    render();
+    const updatedBook = {
+      title: book.title,
+      author: book.author,
+      category: book.category,
+      isbn: book.isbn,
+      borrower: updatedBorrower,
+    };
+
+    try {
+      const response = await fetch(`/api/books/${book.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updatedBook),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update book status");
+      }
+
+      await loadBooksFromApi();
+    } catch (error) {
+      console.error("Error updating book status:", error);
+      alert("Could not update book status.");
+    }
   }
 }
 
@@ -177,7 +193,7 @@ function getFilteredBooks() {
 }
 
 function render() {
-  const categories = [...new Set(books.map((book) => book.category))].sort();
+  const categories = [...new Set(books.map((book) => book.category).filter(Boolean))].sort();
 
   renderCategoryOptions(categories);
   const filteredBooks = getFilteredBooks();
@@ -225,8 +241,8 @@ function renderBooks(filteredBooks) {
           <span>${escapeHtml(book.author)}</span>
         </div>
       </td>
-      <td>${escapeHtml(book.category)}</td>
-      <td>${escapeHtml(book.isbn)}</td>
+      <td>${escapeHtml(book.category || "")}</td>
+      <td>${escapeHtml(book.isbn || "")}</td>
       <td><span class="status-pill ${status}">${status}</span></td>
       <td>${book.borrower ? escapeHtml(book.borrower) : "None"}</td>
       <td>
@@ -257,12 +273,4 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function createId() {
-  if (globalThis.crypto?.randomUUID) {
-    return globalThis.crypto.randomUUID();
-  }
-
-  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
